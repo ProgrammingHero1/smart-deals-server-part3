@@ -47,7 +47,7 @@ const verifyFireBaseToken = async (req, res, next) => {
 }
 
 const verifyJWTToken = (req, res, next) => {
-    console.log('in middleware', req.headers)
+
     const authorization = req.headers.authorization;
     if (!authorization) {
         return res.status(401).send({ message: 'unauthorized access' })
@@ -62,6 +62,8 @@ const verifyJWTToken = (req, res, next) => {
             return res.status(401).send({ message: 'unauthorized access' })
         }
         // put it in the right place
+        console.log('after decoded', decoded);
+        req.token_email = decoded.email;
         next();
     })
 
@@ -179,6 +181,11 @@ async function run() {
             const query = {}
             if (email) {
                 query.buyer_email = email
+            }
+
+            // verify user have access to see this data
+            if (email !== req.token_email) {
+                return res.status(403).send({ message: 'forbidden access' })
             }
 
             const cursor = bidsCollection.find(query)
